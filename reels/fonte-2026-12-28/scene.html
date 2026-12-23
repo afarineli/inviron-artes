@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#141416;color:var(--n50);font-family:Inter,sans-serif}
 .abs{position:absolute}
-#logo{left:80px;top:110px;height:56px;z-index:5}
+#logo{left:72px;top:110px;height:56px;z-index:5}
 .t{left:80px;width:850px;font:700 96px/1.05 'Space Grotesk';letter-spacing:-.015em;z-index:4}
 .t em{font-style:normal;color:var(--orange)}
 .cap{left:80px;width:850px;font:600 58px/1.1 'Space Grotesk';letter-spacing:-.01em}
@@ -13,44 +13,52 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#141416;color:va
 .cap em.r{color:var(--red)}
 .eb{left:80px;font:600 40px 'Space Grotesk'}
 .eb span{color:var(--orange)}
-#card{left:80px;top:450px;width:850px;height:840px;border:2px solid var(--hair);border-radius:28px;background:#0E0E10;overflow:hidden}
+#card{left:80px;top:500px;width:850px;height:800px;border:2px solid var(--hair);border-radius:28px;background:#0E0E10;overflow:hidden}
 #wrap{position:absolute;left:0;top:0;width:1600px;height:758px;transform-origin:0 0}
 #wrap img{display:block;width:1600px;height:758px}
 #ring{position:absolute;left:777px;top:301px;width:48px;height:76px;border:4px solid var(--orange);border-radius:24px}
 #dim{position:absolute;inset:0;background:#141416}
 </style></head><body>
 <img id="logo" class="abs" src="inviron-logo-white.png">
-<div id="card" class="abs"><div id="wrap"><img src="mon2.png"><div id="ring"></div></div><div id="dim"></div></div>
-<div id="a1" class="abs t" style="top:560px;font-size:110px;line-height:1.05">Na virada,<br>acompanhe<br>cada player<br><em>da sua rede.</em></div>
+<div id="card" class="abs"><div id="wrap"><img src="mon2.png"><div id="ring"></div></div></div>
+<div id="a1" class="abs t" style="top:210px;font-size:76px;line-height:1.05">Na virada, acompanhe cada player <em>da sua rede.</em></div>
 <div id="eb" class="abs eb" style="top:210px">edge<span>Monitoring</span></div>
-<div id="h1" class="abs t" style="top:262px;font-size:66px;line-height:1.05">Cada player da rede,<br><em>uma lista só.</em></div>
-<div id="c1" class="abs cap" style="top:1320px">Player que precisa de atenção <em class="r">aparece em vermelho.</em></div>
-<div id="c2" class="abs cap" style="top:1320px">Você vê <em>onde olhar primeiro.</em></div>
-<div id="e1" class="abs t" style="top:560px;font-size:116px;line-height:1.05">Sua rede<br>à vista,<br><em>inclusive<br>na virada.</em></div>
-<div id="e3" class="abs eb" style="top:1180px;font-size:64px">edge<span>Monitoring</span></div>
+<div id="h1" class="abs t" style="top:272px;font-size:66px;line-height:1.05">Cada player da rede,<br><em>uma lista só.</em></div>
+<div id="c1" class="abs cap" style="top:1325px">Player que precisa de atenção <em class="r">aparece em vermelho.</em></div>
+<div id="c2" class="abs cap" style="top:1325px">Você vê <em>onde olhar primeiro.</em></div>
+<div id="e1" class="abs t" style="top:210px;font-size:76px;line-height:1.05">Sua rede à vista,</div>
+<div id="e2" class="abs t" style="top:970px;font-size:74px;line-height:1.05"><em>inclusive na virada.</em></div>
+<div id="e3" class="abs eb" style="top:1090px;font-size:56px">edge<span>Monitoring</span></div>
 <script>
-window.DURATION=16;
+window.DURATION=15;
 const E=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function show(id,t,a,b,dy=40){const el=document.getElementById(id);const i=E((t-a)/0.5),o=b==null?0:E((t-b)/0.35);el.style.opacity=clamp(i-o,0,1);el.style.transform=`translateY(${(1-i)*dy+o*-20}px)`;}
+function cam(t){
+  const R=[1.95,925,338], W=[0.53,800,379];
+  const mix=(A,B,p)=>[lerp(A[0],B[0],p),lerp(A[1],B[1],p),lerp(A[2],B[2],p)];
+  if(t<2.6) return mix([1.9,925,338],R,E(t/2.6));
+  if(t<3.4) return mix(R,W,E((t-2.6)/0.8));
+  if(t<6.4) return mix(W,[0.58,800,379],(t-3.4)/3);
+  if(t<8.4) return mix([0.58,800,379],[1.5,925,200],E((t-6.4)/2));
+  if(t<9.6) return mix([1.5,925,200],[1.95,925,338],E((t-8.4)/1.2));
+  if(t<12.6) return mix([1.95,925,338],[2.15,925,338],(t-9.6)/3);
+  if(t<13.4) return mix([2.15,925,338],W,E((t-12.6)/0.8));
+  return W;
+}
 window.seek=function(t){
-  // card sempre presente; escurecido na abertura e no fecho
-  const dimA=1-E((t-2.7)/0.6)*0.0; 
-  const dim=clamp(0.82*(1-E((t-2.7)/0.6)) + 0.82*E((t-12.6)/0.6),0,0.82);
-  document.getElementById('dim').style.opacity=dim;
-  let k,cx,cy;
-  if(t<7.0){const p=E(t/7.0);k=lerp(1.15,1.5,p);cx=lerp(900,925,p);cy=lerp(379,345,p)}
-  else if(t<8.4){const p=E((t-7.0)/1.2);k=lerp(1.5,1.9,p);cx=925;cy=lerp(345,338,p)}
-  else {const p=E((t-8.4)/4);k=lerp(1.9,2.15,p);cx=925;cy=338}
-  document.getElementById('wrap').style.transform=`translate(${425-cx*k}px,${420-cy*k}px) scale(${k})`;
-  const rp=E((t-7.7)/0.5)-E((t-12.4)/0.4);
+  const [k,cx,cy]=cam(t);
+  const h=clamp(410+(k-0.53)/(1.5-0.53)*390,410,800);
+  const card=document.getElementById('card'); card.style.height=h+'px';
+  document.getElementById('wrap').style.transform=`translate(${425-cx*k}px,${h/2-cy*k}px) scale(${k})`;
+  const rp=E((t-0.6)/0.5)-E((t-2.9)/0.3)+E((t-9.0)/0.5)-E((t-12.9)/0.4);
   const ring=document.getElementById('ring');
   ring.style.opacity=clamp(rp,0,1);ring.style.transform=`scale(${1+0.04*Math.sin(t*7)})`;ring.style.borderWidth=(4/k)+'px';
-  show('a1',t,0.1,2.6);
-  show('eb',t,3.1,7.0,20);show('h1',t,3.2,7.0);
-  show('c1',t,7.9,10.3);show('c2',t,10.7,12.3);
-  show('e1',t,12.9,null);show('e3',t,14.1,null,20);
+  show('a1',t,0.1,2.7);
+  show('eb',t,3.0,12.9,20);show('h1',t,3.1,8.3);
+  show('c1',t,9.1,11.6);show('c2',t,11.9,12.9);
+  show('e1',t,13.3,null);show('e2',t,13.6,null);show('e3',t,14.1,null,20);
 };
 seek(0);
 </script></body></html>
