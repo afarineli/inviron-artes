@@ -20,11 +20,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#141416;color:va
 </style></head><body>
 <img id="logo" class="abs" src="inviron-logo-white.png">
 <div id="card" class="abs"><div id="wrap"><img src="mon3.png"><div id="bt" class="band"></div><div id="bb" class="band"></div><div id="ring"></div></div></div>
-<div id="a1" class="abs t" style="top:210px;font-size:66px">Na virada,<br>acompanhe cada player<br><em>da sua rede.</em></div>
-<div id="eb" class="abs eb" style="top:210px">edge<span>Monitoring</span></div>
-<div id="h1" class="abs t" style="top:960px;font-size:104px;line-height:1.06">Cada player.<br>Cada status.<br><em>Uma lista só.</em></div>
-<div id="c1" class="abs t" style="top:285px;font-size:54px">Player que precisa de atenção<br><em class="r">aparece em vermelho.</em></div>
-<div id="c2" class="abs t" style="top:285px;font-size:60px">Você vê<br><em>onde olhar primeiro.</em></div>
+<div id="eb" class="abs eb" style="top:200px">edge<span>Monitoring</span></div>
+<div id="a1" class="abs t" style="top:262px;font-size:62px">Na virada,<br>acompanhe cada player<br><em>da sua rede.</em></div>
+<div id="w1" class="abs t" style="top:960px;font-size:110px;line-height:1.06">Cada player.</div>
+<div id="w2" class="abs t" style="top:1085px;font-size:110px;line-height:1.06"><em>Cada status.</em></div>
+<div id="h1" class="abs t" style="top:262px;font-size:60px">Cada player da rede,<br>em <em>uma lista só.</em></div>
+<div id="c1" class="abs t" style="top:262px;font-size:54px">Player que precisa de atenção<br><em class="r">aparece em vermelho.</em></div>
+<div id="c2" class="abs t" style="top:262px;font-size:60px">Você vê<br><em>onde olhar primeiro.</em></div>
 <div id="e1" class="abs t" style="top:560px;font-size:116px;line-height:1.05">Sua rede<br>à vista,<br><em>inclusive<br>na virada.</em></div>
 <div id="e3" class="abs eb" style="top:1190px;font-size:64px">edge<span>Monitoring</span></div>
 <script>
@@ -32,33 +34,36 @@ window.DURATION=15;
 const E=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function show(id,t,a,b,dy=40){const el=document.getElementById(id);const i=E((t-a)/0.5),o=b==null?0:E((t-b)/0.35);el.style.opacity=clamp(i-o,0,1);el.style.transform=`translateY(${(1-i)*dy+o*-20}px)`;}
-// t, k, cx, cy, h
-const K=[[0,2.0,910,338,980],[2.7,2.1,910,338,980],[3.5,0.53,800,379,403],[6.6,0.53,800,379,403],
- [7.6,2.1,900,290,980],[8.8,2.1,900,330,980],[9.8,2.4,940,338,980],[12.7,2.5,940,338,980]];
+function show(id,t,a,b,dy=40){const el=document.getElementById(id);const i=E((t-a)/0.45),o=b==null?0:E((t-b)/0.3);el.style.opacity=clamp(i-o,0,1);el.style.transform=`translateY(${(1-i)*dy+o*-20}px)`;}
+const KA=2.094, KB=2.475;
+// t, k, cx, cy, h, ease
+const K=[[0,KA,926,285,980,0],[2.7,KA,926,285,980,0],[3.4,0.53,800,379,403,1],[5.2,0.53,800,379,403,0],
+ [6.4,KA,926,285,980,1],[6.6,KA,926,285,980,0],[8.4,KA,926,501,980,1],[9.4,KB,926,321,980,1],[12.7,KB,926,321,980,0]];
 function cam(t){
   if(t>=K[K.length-1][0]) return K[K.length-1].slice(1);
   for(let i=0;i<K.length-1;i++){const A=K[i],B=K[i+1];
-    if(t>=A[0]&&t<=B[0]){const p=(t-A[0])/(B[0]-A[0]);const e=(i==1||i==3||i==5)?E(p):p;
+    if(t>=A[0]&&t<=B[0]){const p=(t-A[0])/(B[0]-A[0]);const e=B[5]?E(p):p;
       return [1,2,3,4].map(j=>lerp(A[j],B[j],e));}}
 }
 window.seek=function(t){
   let [k,cx,cy,h]=cam(t);
   k=Math.max(k,h/758*0.999);
   const hw=425/k,hh=h/2/k;
-  if(k>=1.9){const lo=700+hw,hi=1115-hw; cx=lo<=hi?clamp(cx,lo,hi):(lo+hi)/2; cy=clamp(cy,hh+52,735-hh);}
+  if(k>=1.9){const lo=722+hw,hi=1130-hw; cx=lo<=hi?lo:(lo+hi)/2; cy=clamp(cy,hh+51,735-hh);}
   else {cx=clamp(cx,hw,1600-hw); cy=clamp(cy,hh,758-hh);}
   const card=document.getElementById('card'); card.style.height=h+'px';
   card.style.opacity=1-E((t-12.8)/0.5);
   document.getElementById('wrap').style.transform=`translate(${425-cx*k}px,${h/2-cy*k}px) scale(${k})`;
-  const rp=E((t-0.3)/0.5)-E((t-2.9)/0.3)+E((t-8.6)/0.5)-E((t-12.9)/0.4);
+  const rp=E((t-0.3)/0.5)-E((t-2.9)/0.3)+E((t-9.3)/0.5)-E((t-12.9)/0.4);
   const ring=document.getElementById('ring');
   ring.style.opacity=clamp(rp,0,1);ring.style.borderWidth=(4/Math.min(k,2.5)*Math.max(1,k/1.5))+'px';
   const bp=clamp(E((t-9.8)/0.8)-E((t-12.8)/0.4),0,1);
   document.getElementById('bt').style.opacity=bp;document.getElementById('bb').style.opacity=bp;
+  show('eb',t,0.05,12.9,20);
   show('a1',t,0.1,2.8);
-  show('eb',t,3.3,12.9,20);show('h1',t,3.7,6.7);
-  show('c1',t,7.9,11.0);show('c2',t,11.3,12.8);
+  show('w1',t,3.7,5.5);show('w2',t,4.3,5.5);
+  show('h1',t,6.5,8.9);
+  show('c1',t,9.4,11.4);show('c2',t,11.7,12.8);
   show('e1',t,13.3,null);show('e3',t,14.0,null,20);
 };
 seek(0);
