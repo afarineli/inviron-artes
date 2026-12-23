@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="local.css">
+<style>
+:root{--orange:#F58220;--n50:#F5F5F6;--n300:#9D9EA3;--card:#1A1A1D;--hair:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#141416;color:var(--n50);font-family:Inter,sans-serif}
+.abs{position:absolute}
+#glow{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse 80% 40% at 85% 100%,rgba(245,130,32,.2),transparent 70%)}
+#logo{left:60px;top:110px;height:44px}
+.t{left:60px;width:900px;font:700 104px/1.04 'Space Grotesk';letter-spacing:-.015em}
+.t em{font-style:normal;color:var(--orange)}
+.eb{left:60px;font:600 26px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--n300)}
+.cap{left:60px;width:870px;font:600 62px/1.1 'Space Grotesk';letter-spacing:-.01em}
+.cap em{font-style:normal;color:var(--orange)}
+#card{left:60px;top:540px;width:870px;height:720px;border:2px solid var(--hair);border-radius:28px;background:#0E0E10;overflow:hidden}
+#wrap{position:absolute;left:0;top:0;width:1600px;height:758px;transform-origin:0 0}
+#wrap img{display:block;width:1600px;height:758px}
+#ring{position:absolute;left:772px;top:296px;width:62px;height:84px;border:6px solid var(--orange);border-radius:30px;box-shadow:0 0 30px 6px rgba(245,130,32,.6)}
+#flag{position:absolute;left:520px;width:200px;text-align:right;top:318px;font:700 30px 'JetBrains Mono';color:#fff;background:var(--orange);border-radius:8px;padding:6px 14px;white-space:nowrap}
+#ctr{left:870px;top:560px;width:0}
+#end1{font:700 128px/1.02 'Space Grotesk';letter-spacing:-.02em}
+</style></head><body>
+<div id="glow" class="abs"></div>
+<img id="logo" class="abs" src="inviron-logo-white.png">
+
+<!-- cena 1 -->
+<div id="s1a" class="abs t" style="top:520px">Fim de ano.</div>
+<div id="s1b" class="abs t" style="top:640px">Equipe reduzida.</div>
+<div id="s1c" class="abs t" style="top:830px">E as suas <em>telas?</em></div>
+
+<!-- cena 2 a 4 -->
+<div id="eb" class="abs eb" style="top:250px">edgeMonitoring</div>
+<div id="h2" class="abs t" style="top:300px;font-size:84px">Todos os players da rede <em>numa lista só.</em></div>
+<div id="card" class="abs"><div id="wrap"><img src="mon.png"><div id="ring"></div><div id="flag">fora do ar</div></div></div>
+<div id="c3" class="abs cap" style="top:1310px">Player com problema <em>aparece em vermelho.</em></div>
+<div id="c4" class="abs cap" style="top:1310px">Você vê na lista, <em>não na reclamação.</em></div>
+
+<!-- fecho -->
+<div id="e1" class="abs t" style="top:680px;font-size:124px;line-height:1.02">A rede sob<br>controle,</div>
+<div id="e2" class="abs t" style="top:950px;font-size:124px;line-height:1.02"><em>inclusive<br>na virada.</em></div>
+<div id="e3" class="abs eb" style="top:1290px;font-size:64px;letter-spacing:.04em;text-transform:none;color:var(--n50);font-family:'Space Grotesk';font-weight:600">edge<span style="color:var(--orange)">Monitoring</span></div>
+
+<script>
+window.DURATION=19;
+const E=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function show(id,t,a,b,dy=40){ // fade in at a (0.6s), out at b (0.4s)
+  const el=document.getElementById(id);
+  const i=E((t-a)/0.6), o=b==null?0:E((t-b)/0.4);
+  el.style.opacity=clamp(i-o,0,1);
+  el.style.transform=`translateY(${(1-i)*dy - o*(-20)}px)`;
+}
+function cam(t){ // retorna k,cx,cy
+  const k0=0.544,cx0=800,cy0=379, k1=1.5,cx1=900,cy1=338;
+  let k,cx,cy;
+  if(t<8.2){k=k0;cx=cx0;cy=cy0}
+  else if(t<9.8){const p=E((t-8.2)/1.6);k=lerp(k0,k1,p);cx=lerp(cx0,cx1,p);cy=lerp(cy0,cy1,p)}
+  else if(t<13.2){k=k1;cx=cx1;cy=cy1}
+  else {const p=E((t-13.2)/1.2);k=lerp(k1,k0,p);cx=lerp(cx1,cx0,p);cy=lerp(cy1,cy0,p)}
+  return [k,cx,cy];
+}
+window.seek=function(t){
+  show('s1a',t,0.3,3.0);show('s1b',t,0.9,3.0);show('s1c',t,1.7,3.0);
+  const cardIn=E((t-3.2)/0.8), cardOut=E((t-15.0)/0.5);
+  show('eb',t,3.2,15.0,20);show('h2',t,3.4,8.0);
+  const card=document.getElementById('card');
+  card.style.opacity=clamp(cardIn-cardOut,0,1);
+  card.style.transform=`translateY(${(1-cardIn)*60}px)`;
+  const [k,cx,cy]=cam(t);
+  const h=lerp(440,720,(k-0.544)/(1.5-0.544));
+  card.style.height=h+'px';
+  document.getElementById('c3').style.top=document.getElementById('c4').style.top=(540+h+60)+'px';
+  const w=document.getElementById('wrap');
+  w.style.transform=`translate(${435-cx*k}px,${h/2-cy*k}px) scale(${k})`;
+  // anel e rótulo
+  const rp=E((t-9.6)/0.5)-E((t-13.0)/0.4);
+  const ring=document.getElementById('ring'),flag=document.getElementById('flag');
+  const pulse=1+0.06*Math.sin(t*7);
+  ring.style.opacity=clamp(rp,0,1);ring.style.transform=`scale(${pulse})`;
+  ring.style.borderWidth=(6/Math.max(k,.5))+'px';
+  flag.style.opacity=clamp(rp,0,1);flag.style.transform=`scale(${1/Math.max(k,.5)*.75})`;flag.style.transformOrigin='100% 50%';
+  show('c3',t,9.4,13.0);show('c4',t,13.6,15.0);
+  show('e1',t,15.3,null);show('e2',t,15.8,null);show('e3',t,16.6,null,20);
+};
+seek(0);
+</script></body></html>
