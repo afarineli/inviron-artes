@@ -6,44 +6,51 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:#141416;color:var(--n50);font-family:Inter,sans-serif}
 .abs{position:absolute}
 #logo{left:80px;top:110px;height:56px}
-.t{left:80px;width:920px;font:700 96px/1.04 'Space Grotesk';letter-spacing:-.015em}
+.t{left:80px;width:850px;font:700 96px/1.04 'Space Grotesk';letter-spacing:-.015em}
 .t em{font-style:normal;color:var(--orange)}
-.cap{left:80px;width:920px;font:600 58px/1.1 'Space Grotesk';letter-spacing:-.01em}
+.cap{left:80px;width:850px;font:600 58px/1.1 'Space Grotesk';letter-spacing:-.01em}
 .cap em{font-style:normal;color:var(--orange)}
-#card{left:80px;top:390px;width:920px;height:920px;border:2px solid var(--hair);border-radius:28px;background:#0E0E10;overflow:hidden}
+.eb{left:80px;font:600 40px 'Space Grotesk'}
+.eb span{color:var(--orange)}
+#card{left:80px;top:480px;width:850px;height:870px;border:2px solid var(--hair);border-radius:28px;background:#0E0E10;overflow:hidden}
 #wrap{position:absolute;left:0;top:0;width:1600px;height:758px;transform-origin:0 0}
 #wrap img{display:block;width:1600px;height:758px}
-#ring{position:absolute;left:772px;top:296px;width:62px;height:84px;border:4px solid var(--orange);border-radius:30px;box-shadow:0 0 24px 4px rgba(245,130,32,.6)}
-#flag{position:absolute;left:560px;width:200px;text-align:right;top:320px;font:700 22px 'JetBrains Mono';color:#141416;background:var(--orange);border-radius:6px;padding:5px 10px;width:auto;left:585px;white-space:nowrap}
+#ring{position:absolute;left:770px;top:294px;width:66px;height:88px;border:4px solid var(--orange);border-radius:30px}
 </style></head><body>
 <img id="logo" class="abs" src="inviron-logo-white.png">
-<div id="h1" class="abs t" style="top:200px;font-size:66px;line-height:1.05">Cada player da rede, <em>uma lista só.</em></div>
-<div id="card" class="abs"><div id="wrap"><img src="mon2.png"><div id="ring"></div><div id="flag">com problema</div></div></div>
-<div id="c1" class="abs cap" style="top:1360px">Player com problema <em>aparece em vermelho.</em></div>
-<div id="c2" class="abs cap" style="top:1360px">Você identifica na hora <em>e age.</em></div>
-<div id="e1" class="abs t" style="top:640px;font-size:124px;line-height:1.02">Sua rede à vista,</div>
-<div id="e2" class="abs t" style="top:910px;font-size:124px;line-height:1.02"><em>inclusive<br>na virada.</em></div>
-<div id="e3" class="abs" style="left:80px;top:1270px;font:600 64px 'Space Grotesk'">edge<span style="color:var(--orange)">Monitoring</span></div>
+<div id="a1" class="abs t" style="top:620px;font-size:112px;line-height:1.04">Virada:</div>
+<div id="a2" class="abs t" style="top:760px;font-size:112px;line-height:1.04">as telas seguem</div>
+<div id="a3" class="abs t" style="top:900px;font-size:112px;line-height:1.04"><em>no ar.</em></div>
+<div id="eb" class="abs eb" style="top:220px">edge<span>Monitoring</span></div>
+<div id="h1" class="abs t" style="top:285px;font-size:70px;line-height:1.05">Cada player da rede, <em>uma lista só.</em></div>
+<div id="card" class="abs"><div id="wrap"><img src="mon2.png"><div id="ring"></div></div></div>
+<div id="c1" class="abs cap" style="top:1385px">Player que precisa de atenção <em>aparece em vermelho.</em></div>
+<div id="c2" class="abs cap" style="top:1385px">Você vê <em>onde olhar primeiro.</em></div>
+<div id="e1" class="abs t" style="top:620px;font-size:116px;line-height:1.02">Sua rede à vista,</div>
+<div id="e2" class="abs t" style="top:880px;font-size:116px;line-height:1.02"><em>inclusive<br>na virada.</em></div>
+<div id="e3" class="abs eb" style="top:1210px;font-size:64px">edge<span>Monitoring</span></div>
 <script>
-window.DURATION=15;
+window.DURATION=17;
 const E=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
 const lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function show(id,t,a,b,dy=40){const el=document.getElementById(id);const i=E((t-a)/0.5),o=b==null?0:E((t-b)/0.4);el.style.opacity=clamp(i-o,0,1);el.style.transform=`translateY(${(1-i)*dy+o*-20}px)`;}
+function show(id,t,a,b,dy=40){const el=document.getElementById(id);const i=E((t-a)/0.5),o=b==null?0:E((t-b)/0.35);el.style.opacity=clamp(i-o,0,1);el.style.transform=`translateY(${(1-i)*dy+o*-20}px)`;}
 window.seek=function(t){
-  const k=1.6,cx=850;
-  const p=E(t/6.0); const cy=lerp(300,345,p);
-  const cardIn=E(t/0.6), cardOut=E((t-11.8)/0.5);
-  const card=document.getElementById('card');
-  card.style.opacity=clamp(cardIn-cardOut,0,1);
-  document.getElementById('wrap').style.transform=`translate(${460-cx*k}px,${460-cy*k}px) scale(${k})`;
-  show('h1',t,0.1,5.6);
-  const rp=E((t-5.4)/0.5)-E((t-11.3)/0.4);
-  const ring=document.getElementById('ring'),flag=document.getElementById('flag');
-  ring.style.opacity=clamp(rp,0,1);ring.style.transform=`scale(${1+0.05*Math.sin(t*7)})`;
-  flag.style.opacity=clamp(rp,0,1);
-  show('c1',t,5.8,8.8);show('c2',t,9.2,11.6);
-  show('e1',t,12.1,null);show('e2',t,12.6,null);show('e3',t,13.4,null,20);
+  show('a1',t,0.2,3.6);show('a2',t,0.7,3.6);show('a3',t,1.3,3.6);
+  const cardIn=E((t-3.9)/0.5), cardOut=E((t-13.3)/0.4);
+  document.getElementById('card').style.opacity=clamp(cardIn-cardOut,0,1);
+  // camera
+  let k,cx,cy;
+  if(t<8){const p=E((t-3.9)/4.1);k=lerp(0.9,1.5,p);cx=lerp(900,925,p);cy=lerp(330,345,p)}
+  else {const p=E((t-8)/1.2);k=lerp(1.5,1.9,p);cx=925;cy=lerp(345,338,p)}
+  const hh=870/2, ww=850/2;
+  document.getElementById('wrap').style.transform=`translate(${ww-cx*k}px,${hh-cy*k}px) scale(${k})`;
+  const rp=E((t-8.6)/0.5)-E((t-13.0)/0.4);
+  const ring=document.getElementById('ring');
+  ring.style.opacity=clamp(rp,0,1);ring.style.transform=`scale(${1+0.05*Math.sin(t*7)})`;ring.style.borderWidth=(4/k)+'px';
+  show('eb',t,3.9,8.2,20);show('h1',t,4.0,8.2);
+  show('c1',t,8.9,11.2);show('c2',t,11.6,13.0);
+  show('e1',t,13.8,null);show('e2',t,14.3,null);show('e3',t,15.1,null,20);
 };
 seek(0);
 </script></body></html>
